@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "animaux": [
+    {
+      "numero": "1289",
+      "date_naissance": "2018-10-20",
+      "inseminations": [
+        {
+          "date": "2026-11-11",
+          "taureau": "Rapace"
+        }
+      ]
+    }
+  ]
+}
