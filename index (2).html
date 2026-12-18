@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mon Troupeau Vache – Test</title>
+<style>
+:root{font-family:system-ui,Arial,sans-serif;color:#20332d;background:#f4f8f5}
+*{box-sizing:border-box}body{margin:0}header{background:#167e64;color:white;padding:22px 18px}h1{font-size:1.55rem;margin:0 0 6px}
+main{max-width:720px;margin:auto;padding:16px}p{line-height:1.5}.hint{font-size:.88rem;color:#52645c}
+.card{display:block;width:100%;text-align:left;background:white;border:1px solid #d8e5dd;border-radius:12px;padding:15px;margin:9px 0;cursor:pointer;font:inherit}
+.card strong{font-size:1.2rem}.card span{display:block;color:#50645a;margin-top:5px}
+button{cursor:pointer}button:focus-visible,input:focus-visible{outline:3px solid #f5ae43}
+#detail{background:white;padding:20px;border-radius:14px;border:1px solid #d8e5dd}
+label{display:block;font-weight:600;margin:14px 0 5px}input{width:100%;padding:12px;border:1px solid #abbcb2;border-radius:8px;font:inherit}
+.action{background:#167e64;color:white;border:0;border-radius:9px;padding:12px 18px;font:inherit;margin-top:16px}
+.back{border:0;background:none;color:#12634f;font:inherit;font-weight:700;padding:8px 0}
+dl{display:grid;grid-template-columns:130px 1fr;gap:10px}dt{font-weight:bold}dd{margin:0}
+</style></head><body>
+<header><h1>🐄 Mon Troupeau Vache</h1><div>Version de test · 12 animaux</div></header>
+<main><section id="list"><h2>Mes vaches</h2><p class="hint">Clique sur un numéro pour ouvrir sa fiche. Les dates de naissance restent à compléter. Les notes sont enregistrées uniquement dans ce navigateur.</p><div id="cards"></div></section>
+<section id="detail" hidden><button class="back" id="back">← Retour aux vaches</button><h2 id="animal-title"></h2><dl id="facts"></dl>
+<label for="birth">Date de naissance</label><input type="date" id="birth">
+<label for="notes">Notes personnelles</label><input id="notes" placeholder="Observations sur cette vache">
+<button class="action" id="save">Enregistrer sur ce téléphone</button><p class="hint" id="saved" aria-live="polite"></p></section></main>
+<script>
+const animals=[{"numero": "6300", "origine": "Légo", "ia": "11/11/2026", "taureau": "UNO"}, {"numero": "1289", "origine": "Envol", "ia": "14/11/2026", "taureau": "Rapace"}, {"numero": "2003", "origine": "Marengo", "ia": "16/11/2026", "taureau": "À vérifier"}, {"numero": "1997", "origine": "Hémon", "ia": "28/11/2026", "taureau": "Twisto"}, {"numero": "6301", "origine": "Légo", "ia": "28/11/2026", "taureau": "Glason"}, {"numero": "6299", "origine": "Légo", "ia": "28/11/2026", "taureau": "Glason"}, {"numero": "1297", "origine": "Hello", "ia": "12/12/2026", "taureau": "Patua"}, {"numero": "1995", "origine": "Hashtag", "ia": "12/12/2026", "taureau": "Spiderman"}, {"numero": "4136", "origine": "Marengo", "ia": "12/12/2026", "taureau": "Unetxo"}, {"numero": "4137", "origine": "Mekong", "ia": "12/12/2026", "taureau": "Origami"}, {"numero": "4140", "origine": "Jetim", "ia": "12/12/2026", "taureau": "Rapace"}, {"numero": "3652", "origine": "Hashtag", "ia": "12/12/2026", "taureau": "Spiderman"}];
+const storageKey='mon-troupeau-vache-test-v1';
+let stored={};try{stored=JSON.parse(localStorage.getItem(storageKey)||'{}')}catch(e){}
+let current=null;
+const byId=id=>document.getElementById(id);
+function render(){
+ const ordered=[...animals].sort((a,b)=>{
+ const da=stored[a.numero]?.birth,db=stored[b.numero]?.birth;
+ if(da&&db)return da.localeCompare(db)||a.numero.localeCompare(b.numero);
+ if(da)return -1;if(db)return 1;return a.numero.localeCompare(b.numero, 'fr', {numeric:true});
+ });
+ byId('cards').replaceChildren();
+ for(const a of ordered){
+  const b=document.createElement('button');b.className='card';
+  const title=document.createElement('strong');title.textContent='Vache '+a.numero;
+  const sub=document.createElement('span');sub.textContent='Naissance : '+(stored[a.numero]?.birth ? stored[a.numero].birth.split('-').reverse().join('/') : 'à compléter');
+  b.append(title,sub);b.onclick=()=>openAnimal(a.numero);byId('cards').append(b);
+ }
+}
+function openAnimal(n){
+ current=animals.find(a=>a.numero===n);if(!current)return;
+ byId('animal-title').textContent='Vache '+n;
+ const facts=byId('facts');facts.replaceChildren();
+ for(const [key,val] of [['Origine',current.origine],['1re insémination',current.ia],['Taureau',current.taureau]]){
+  const dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=key;dd.textContent=val;facts.append(dt,dd);
+ }
+ byId('birth').value=stored[n]?.birth||'';
+ byId('notes').value=stored[n]?.notes||'';
+ byId('saved').textContent='';
+ byId('list').hidden=true;byId('detail').hidden=false;window.scrollTo(0,0);
+}
+byId('back').onclick=()=>{byId('detail').hidden=true;byId('list').hidden=false;render()};
+byId('save').onclick=()=>{
+ if(!current)return;
+ stored[current.numero]={birth:byId('birth').value,notes:byId('notes').value};
+ try{localStorage.setItem(storageKey,JSON.stringify(stored));byId('saved').textContent='Enregistré sur ce téléphone.'}
+ catch(e){byId('saved').textContent="Enregistrement impossible : vérifie les réglages du navigateur."}
+};
+render();
+</script></body></html>
